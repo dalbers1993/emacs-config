@@ -1,4 +1,3 @@
-(setq use-package-compute-statistics t)
 ;; MELPA channel hinzufügen für mehr packages
 (add-to-list 'package-archives '("melpa" . "https://melpa.org/packages/") t)
 
