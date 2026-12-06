@@ -1,0 +1,5 @@
+# -*- mode: snippet -*-
+# name: parencite
+# key: parencite
+# --
+\parencite{$0}

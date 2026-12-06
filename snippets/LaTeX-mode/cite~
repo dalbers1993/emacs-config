@@ -1,0 +1,6 @@
+# -*- mode: snippet -*-
+# name: cite
+# key: c
+# binding: C-c c
+# --
+\cite{$0}

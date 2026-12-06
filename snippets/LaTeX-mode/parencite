@@ -1,0 +1,6 @@
+# -*- mode: snippet -*-
+# name: parencite
+# key: pc
+# binding: C-c p
+# --
+\parencite{$1} $0

@@ -1,3 +1,4 @@
+(setq use-package-compute-statistics t)
 ;; MELPA channel hinzufügen für mehr packages
 (add-to-list 'package-archives '("melpa" . "https://melpa.org/packages/") t)
 
@@ -15,12 +16,21 @@
   (global-display-line-numbers-mode 1)
   (global-hl-line-mode 1)
   (repeat-mode 1)
-  (toggle-scroll-bar 0)
+  (scroll-bar-mode 0)
   (tool-bar-mode 0)
-  (menu-bar-mode 0))
+  (menu-bar-mode 0)
+  (cua-mode 1) 
+  (set-language-environment "UTF-8")
+  (add-to-list 'default-frame-alist '(fullscreen . maximized)))
+
+;; Automatisch Autocompletion starten
+(use-package company
+  :ensure t
+  :hook (after-init . global-company-mode))
 
 (use-package magit
-  :ensure t)
+  :ensure t
+  :defer t)
 
 (use-package move-text
   :ensure t
@@ -47,58 +57,73 @@
           (ess-fl-keyword:=)
           (ess-R-fl-keyword:F&T . t))))
 
-;; Quarto nicht automatisch den Process buffern
-(setq quarto-preview-display-buffer nil)
 
-
-;; Junge junge Emacs ist so schlecht, dass ich sogar Umlaute erst aktivieren muss
-(set-language-environment "UTF-8")
-
-
-;; Automatisch Autocompletion starten
-(add-hook 'after-init-hook 'global-company-mode)
-
-
-
-;; cua-mode, damit man wie ein normaler Mensch copy-pasten kann
 ;; nächste Zeilen sind damit weiterhin Ctrl+Enter in Ess funktioniert
-(cua-mode 1) 
 (with-eval-after-load 'ess-r-mode
   (define-key cua-global-keymap (kbd "C-<return>") nil)
   (define-key ess-r-mode-map (kbd "C-<return>")
    #'ess-eval-line-and-step))
 
+;; Quarto nicht automatisch den Process buffern
+(use-package quarto-mode
+  :ensure t
+  :defer t
+  :custom
+  (quarto-preview-display-buffer nil))
+
 
 ;; Latex-Einstellungen
+(use-package tex
+  :ensure auctex
+  :defer t
+  :config
+  (setq TeX-auto-save t
+        TeX-parse-self t
+        TeX-save-query nil
+        LaTeX-csquotes-open-quote "\\enquote{"
+        LaTeX-csquotes-close-quote "}"
+        LaTeX-csquotes-quote-after-quote nil
+        TeX-view-program-selection '((output-pdf "PDF Tools"))
+        TeX-source-correlate-mode t
+        TeX-source-correlate-method 'synctex
+        TeX-source-correlate-start-server t
+	TeX-insert-braces t)
+  (add-hook 'TeX-after-compilation-finished-functions #'TeX-revert-document-buffer)
+  (add-hook 'LaTeX-mode-hook #'TeX-source-correlate-mode))
 
-;; enquote mit " öffnen
-(setq TeX-auto-save t
-      TeX-parse-self t
-      TeX-save-query nil
-      LaTeX-csquotes-open-quote "\\enquote{"
-      LaTeX-csquotes-close-quote "}"
-      LaTeX-csquotes-quote-after-quote nil)
+;; Reftex
+(use-package reftex
+  :ensure nil
+  :hook (LaTeX-mode . turn-on-reftex)
+  :custom
+  (reftex-plug-into-AUCTeX t))
+
+(use-package company-reftex
+  :ensure t
+  :after (company)
+  :hook
+  (LaTeX-mode . (lambda ()
+                  (setq-local company-backends
+                              '(company-reftex-citations
+                                company-reftex-labels
+                                company-capf
+                                company-dabbrev)))))
+
 
 ;; PDF Tools als PDF-Viewer
-;(pdf-tools-install)  ; Standard activation command
-(pdf-loader-install) ; On demand loading, leads to faster startup time
-
-
-(setq TeX-view-program-selection '((output-pdf "PDF Tools"))
-      TeX-source-correlate-mode t
-      TeX-source-correlate-method 'synctex
-      TeX-source-correlate-start-server t)
-
-(add-hook 'TeX-after-compilation-finished-functions #'TeX-revert-document-buffer)
-(add-hook 'LaTeX-mode-hook #'TeX-source-correlate-mode)
-;(add-hook 'pdf-view-mode-hook
-;          #'pdf-view-roll-minor-mode)
-
-(setq-default pdf-view-display-size 'fit-height)
-(add-hook 'pdf-view-mode-hook (lambda () (display-line-numbers-mode -1)))
+(use-package pdf-tools
+  :ensure t
+  :magic ("%PDF" . pdf-view-mode)
+  :config
+  (pdf-tools-install :no-query)
+  :hook
+  (pdf-view-mode . (lambda () (display-line-numbers-mode 0)))
+  :custom
+  (pdf-view-display-size 'fit-height))
 
 ;;YAsnippets
 (use-package yasnippet
+  :ensure t
   :hook (LaTeX-mode . yas-minor-mode)
   :config
   (yas-reload-all))
@@ -106,12 +131,13 @@
 ;;dashboard
 (use-package dashboard
   :ensure t
+  :custom
+  (dashboard-center-content t)
+  (dashboard-items '((recents . 5)
+			  (bookmarks . 5)))
   :config
-  (dashboard-setup-startup-hook)
-  (setq dashboard-center-content t
-	dashboard-items '((recents . 5)
-			  (bookmarks . 5))))
-
+  (dashboard-setup-startup-hook))
+  
 ;; Geöffnete Buffer und Fenster beim Neustart wiederherstellen
 ;; das muss ganz runter, weil sonst die anderen Einstellungen  beim init nicht geladen werden
 ;(desktop-save-mode 1)
@@ -122,8 +148,9 @@
  ;; Your init file should contain only one such instance.
  ;; If there is more than one, they won't work right.
  '(package-selected-packages
-   '(auctex autothemer benchmark-init company dashboard dracula-theme ess
-	    magit move-text pdf-tools quarto-mode yasnippet)))
+   '(auctex autothemer benchmark-init company company-auctex
+	    company-reftex dashboard dracula-theme ess magit move-text
+	    pdf-tools quarto-mode yasnippet)))
 (custom-set-faces
  ;; custom-set-faces was added by Custom.
  ;; If you edit it by hand, you could mess it up, so be careful.

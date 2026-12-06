@@ -1,0 +1,12 @@
+# -*- mode: snippet -*-
+# name: fig
+# key: fig
+# --
+\begin{figure}[$1]
+\centering
+\caption{$2}
+\label{fig:$3}
+\includegraphics[width=.7\linewidth]{$4}
+\end{figure}
+
+$0

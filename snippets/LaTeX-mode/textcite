@@ -1,0 +1,6 @@
+# -*- mode: snippet -*-
+# name: textcite
+# key: tc
+# binding: C-c t
+# --
+\textcite{$1} $0
