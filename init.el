@@ -148,8 +148,8 @@
  ;; If there is more than one, they won't work right.
  '(package-selected-packages
    '(auctex autothemer benchmark-init company company-auctex
-	    company-reftex dashboard dracula-theme ess magit move-text
-	    pdf-tools quarto-mode yasnippet)))
+	    company-reftex dashboard dracula-theme ess jinx magit
+	    move-text pdf-tools quarto-mode yasnippet)))
 (custom-set-faces
  ;; custom-set-faces was added by Custom.
  ;; If you edit it by hand, you could mess it up, so be careful.
