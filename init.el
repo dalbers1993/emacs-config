@@ -17,6 +17,8 @@
   (repeat-mode 1)
   (scroll-bar-mode 0)
   (tool-bar-mode 0)
+  (savehist-mode 1)
+  (save-place-mode 1)
   (menu-bar-mode 0)
   (cua-mode 1) 
   (set-language-environment "UTF-8")
@@ -27,14 +29,23 @@
   :ensure t
   :hook (after-init . global-company-mode))
 
+;; Git
 (use-package magit
   :ensure t
   :defer t)
 
+;; Move current line  up or down
 (use-package move-text
   :ensure t
   :config
   (move-text-default-bindings))
+
+
+;; Vertico
+(use-package vertico
+  :ensure t
+  :init
+  (vertico-mode))
 
 ;; R-Einestellungen
 (use-package ess
@@ -149,7 +160,7 @@
  '(package-selected-packages
    '(auctex autothemer benchmark-init company company-auctex
 	    company-reftex dashboard dracula-theme ess jinx magit
-	    move-text pdf-tools quarto-mode yasnippet)))
+	    move-text pdf-tools quarto-mode vertico yasnippet)))
 (custom-set-faces
  ;; custom-set-faces was added by Custom.
  ;; If you edit it by hand, you could mess it up, so be careful.
